@@ -147,8 +147,9 @@ def main():
     ws["A2"] = "Thapar Auto test cases"
     ws["A3"] = (f"{len(CASES)} cases: API cases executed with run_api_tests.py on {res['executed']}; "
                 "UI cases executed manually in the browser on 30 Nov 2026.")
-    ws["A5"] = "Thapar Auto (campus e-rickshaw booking)"
-    ws["C5"] = "[Class] / [Roll no.]"
+    ws["A5"] = "Thapar Auto"
+    ws["C4"] = "Team members"
+    ws["C5"] = "Arpita Girdhar, Trijal Mittal, Tushit Kumar"
     ws["E5"] = "1.0.0"
     ws["G5"] = "Spring Boot 3.3.5 + H2 (demo profile), Flutter 3.35 web, Chrome, macOS"
     ws["I5"] = "30 Nov 2026"
