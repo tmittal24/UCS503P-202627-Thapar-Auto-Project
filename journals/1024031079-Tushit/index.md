@@ -49,3 +49,25 @@ Caught one gap on review: an early draft started the flow at stop selection and 
 Modeled every call the centralized api_service makes across the booking-to-payment path, in the order the student actually triggers them: locations on screen load, availability on input change, booking on confirm, and a payment-status update on the payment screen.
 Kept api_service as its own lane separate from the UI, rather than showing screens calling the backend directly, since that's the whole reason Week 3 centralized network calls into one place — the diagram should show that boundary, not hide it.
 Cross-checked the booking and payment-status calls against Trijal's sequence diagram of the backend transaction afterward, to make sure the field names on the booking response (pooled flag, fare, QR URL) matched exactly on both sides.
+
+## Week 5 — E-Rickshaw App: Passenger Flow, Theme, and Campus Sign-Up
+
+Owned the passenger-facing half of the E-Rickshaw build added under code/e-rickshaw, plus the shared app shell every screen sits in.
+
+### App shell and design system
+
+Found that each of the 14 screens wrapped itself in its own MaterialApp with a private theme, so no app-wide theme could apply and every navigation pushed another app root. Collapsed this to a single MaterialApp in main.dart with the screens as plain Scaffolds.
+Built the shared theme tokens (colour, spacing, radius, type) in app_theme.dart and a small component library in widget.dart (primary and secondary buttons, text field, card, scaffold), then reskinned every screen on top of them without changing any of the data wiring.
+Added a three-page onboarding shown once via shared_preferences, and pulled logic that had been duplicated across four screens into shared files: auth error messages, the email-verification view, the match-details view, and the role card.
+Wired up the web target as a dev and preview build, since it's the one platform that runs without Xcode.
+
+### Campus sign-up
+
+Restricted passenger sign-up to @thapar.edu with a single campus_email.dart helper, and documented in it that this check only fails fast for honest users — the real gate is isThaparEmail() in Trijal's rules, because Firebase Auth will create an account for any address.
+Required a confirmed address before a passenger can open a ride request, since the domain check alone proves nothing without verification. Kept that requirement on opening rides rather than on profile creation, which necessarily happens before the link is clicked.
+
+### Booking flow
+
+Built route selection around a single campusStops list of Thapar landmarks shared by both dropdowns, with inline messages for a missing pickup, a missing destination, or the same stop chosen twice.
+Moved the waiting screen onto a live listener of the passenger's own request, with a guard so clearing the request after a match doesn't re-trigger the screen through its own listener, and showed the matched driver's details once pending flips to '1'.
+Fixed bugs I hit along the way: login read late fields that were only set in onChanged, so submitting an untouched form crashed; and sign-up raced a second sign-in against account creation instead of taking the uid from the returned credential.
