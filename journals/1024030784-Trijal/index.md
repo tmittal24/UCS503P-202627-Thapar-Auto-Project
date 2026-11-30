@@ -51,3 +51,24 @@ Owned the include relation on the use-case diagram from Request Booking to View 
 
 Defined the two internal flows for Availability & Matching (2.0): reading stops and order from the Locations store, and reading auto status and route from the Autos store, since both are needed before 3.1 can even run.
 Cross-checked the Level 2 diagram against the use-case diagram afterward and found an inconsistency: the use-case diagram implied dispatch-from-queue was part of Request Booking, but the DFD didn't show it as a labeled sub-flow. Fixed by adding the explicit "No Match Found" flow into 3.2 so both diagrams agree on dispatch being a real fallback branch, not an implementation detail hidden inside 3.1.
+
+## Week 5 — E-Rickshaw App: Firestore Data Layer and Security Rules
+
+Brought the Firebase-backed E-Rickshaw build into the repo under code/e-rickshaw and owned its data layer, security rules, and platform setup.
+
+### Project setup and toolchain
+
+Set up the Flutter project scaffold, the Android and iOS targets, and the Firebase configuration, and moved the app onto Thapar's own identity with the applicationId edu.thapar.erickshaw instead of the upstream example package.
+Migrated the Android build from the removed imperative Gradle apply to the declarative plugins block (AGP 8, Java 17) and upgraded the Firebase plugins to their current majors, which the web build forced because the older auth web plugin no longer compiled under Dart 3.
+Kept the Firebase credential files (google-services.json, GoogleService-Info.plist) out of version control, matching the rule already in the README, so each of us supplies them locally.
+
+### Firestore data layer
+
+Wrote the database layer around four collections: passengers, drivers, requests, and admins. A ride request is keyed by the passenger's uid and carries only from, to, pending, and driver_uid, so a passenger can never have two open requests at once.
+Replaced the original once-a-second polling with snapshot listeners (watch_request, watch_open_requests). Polling billed one read per open request every second for every online driver, which would have used up the free daily quota within minutes of the morning rush. Listeners are billed only on attach and on change, and the pending == '0' filter now runs on the server so claimed rides are never sent to drivers at all.
+
+### Security rules
+
+Moved every real check into firestore.rules rather than the client. A request can only be created by its owner with pending '0' and no driver, and a driver can only accept one by flipping pending to '1' with their own uid while from and to stay unchanged, so nobody can claim or redirect a stranger's ride.
+Made isDriver() require an admin-set verified flag, not just a drivers document, after noticing that any student could otherwise register through the driver form and read every open request on campus. Admins live in their own collection that no client can write, so there is no path to mint one from the app.
+Grew the rules test suite in test/rules from 21 to 40 emulator cases, including the denials: a driver approving himself, an unapproved driver reading the feed, and anyone trying to create an admin.
