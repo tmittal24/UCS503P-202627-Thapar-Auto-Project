@@ -1,0 +1,19 @@
+# Render Blueprint: deploys the Spring Boot API as a Docker web service.
+# Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: thapar-auto-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: dev            # H2 in-memory database, seeded with demo data
+      - key: DEMO_MODE
+        value: "true"         # one-click demo accounts, no passwords
+      - key: CORS_ORIGINS
+        value: https://tushkum.github.io
+      - key: UPLOADS_DIR
+        value: /tmp/uploads
