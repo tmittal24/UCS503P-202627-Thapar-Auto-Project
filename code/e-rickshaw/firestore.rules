@@ -1,0 +1,133 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Campus staff running the network. Seeded server-side only — there is no
+    // client path that can mint an admin, by design.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // A driver is not merely someone who filled in the driver form. They must
+    // also have been approved by an admin in the dashboard. Self-registration
+    // alone used to be enough, which let any student read the whole ride feed.
+    function isDriver() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/drivers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.verified == true;
+    }
+
+    function isPassenger() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/passengers/$(request.auth.uid));
+    }
+
+    // Passengers must be students. Drivers are exempt: they register by phone
+    // and have no institute address, often no email at all.
+    function isThaparEmail() {
+      return request.auth.token.email is string
+        && request.auth.token.email.lower().matches('[^@]+@thapar[.]edu');
+    }
+
+    // Firebase Auth mints an account for any address without checking it, so
+    // the domain claim alone proves nothing. Confirmation is what makes the
+    // restriction real. Applies to passengers only — a phone-auth driver has
+    // no email to confirm; their gate is admin approval instead.
+    function emailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    // ---------------------------------------------------------------------
+    match /admins/{uid} {
+      // An admin may confirm their own status; nobody may write one.
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ---------------------------------------------------------------------
+    match /drivers/{uid} {
+      allow read: if signedIn();
+
+      // Registration always lands unverified. A driver cannot approve himself.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.verified == false
+        && request.resource.data.phone is string
+        && request.resource.data.name is string
+        && request.resource.data.numberplate is string;
+
+      // The driver may correct his own details but never touch `verified`.
+      // Only an admin flips that.
+      allow update: if isAdmin()
+        || (signedIn()
+            && request.auth.uid == uid
+            && request.resource.data.verified == resource.data.verified);
+
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // ---------------------------------------------------------------------
+    match /passengers/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid && isThaparEmail();
+      allow update: if signedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // ---------------------------------------------------------------------
+    // Ride requests. Document id is the requesting passenger's uid.
+    match /requests/{passengerUid} {
+
+      function validShape() {
+        return request.resource.data.keys().hasOnly(['from', 'to', 'pending', 'driver_uid'])
+          && request.resource.data.keys().hasAll(['from', 'to', 'pending', 'driver_uid'])
+          && request.resource.data.from is string
+          && request.resource.data.to is string
+          && request.resource.data.from != request.resource.data.to;
+      }
+
+      function isOwner() {
+        return signedIn() && request.auth.uid == passengerUid;
+      }
+
+      // Admins watch the whole board from the dashboard.
+      allow read: if isOwner() || isDriver() || isAdmin();
+
+      allow create: if isOwner()
+        && isPassenger()
+        && emailVerified()
+        && validShape()
+        && request.resource.data.pending == '0'
+        && request.resource.data.driver_uid == '';
+
+      // 1. The passenger re-issuing their own still-unclaimed request.
+      allow update: if isOwner()
+        && validShape()
+        && request.resource.data.pending == '0'
+        && request.resource.data.driver_uid == '';
+
+      // 2. An approved driver accepting. No email check here — the driver's
+      //    identity is a verified phone number plus admin approval.
+      allow update: if isDriver()
+        && validShape()
+        && resource.data.pending == '0'
+        && request.resource.data.pending == '1'
+        && request.resource.data.driver_uid == request.auth.uid
+        && request.resource.data.from == resource.data.from
+        && request.resource.data.to == resource.data.to;
+
+      // The passenger clears their own; an admin can clear a stuck one.
+      allow delete: if isOwner() || isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
