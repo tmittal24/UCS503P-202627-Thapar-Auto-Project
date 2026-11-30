@@ -466,3 +466,31 @@ TSWLatexianTemp*
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
  
+## ----------------------------------------------------
+## Thapar Auto (Flutter / Spring Boot / Node)
+## ----------------------------------------------------
+# Flutter keeps its source in lib/; the Python rule above must not hide it.
+!lib/
+!**/lib/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/android/local.properties
+**/ios/Pods/
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+# Gradle / Spring Boot
+.gradle/
+code/backend/uploads/
+# Node prototype
+node_modules/
+*.db
+*.db-shm
+*.db-wal
+# LaTeX intermediates
+*.aux
+*.toc
+*.lof
+*.lot
+*.out
+.DS_Store

@@ -1,0 +1,40 @@
+@startuml activity
+!include ../_style.iuml
+title Thapar Auto: Activity Diagram (student books a ride)
+start
+:Open app;
+if (Signed in?) then (no)
+  :Sign in or pick demo account;
+endif
+:Choose pickup and drop stops;
+:Server checks availability and fares;
+if (Any auto available?) then (no)
+  :Show "No autos free right now";
+  stop
+endif
+:Choose Shared (seats) or Private;
+if (Shared and an en-route auto can pool?) then (yes)
+  :Reserve seats on that auto;
+else (no)
+  :Dispatch next idle auto from the queue;
+endif
+:Create booking (PENDING) with OTP;
+:Scan driver's UPI QR and pay;
+:Confirm payment (PAID);
+fork
+  :Track auto on live map;
+fork again
+  :Option to cancel or SOS;
+end fork
+:Driver arrives; student shares OTP;
+if (OTP correct?) then (yes)
+  :Ride starts (ONBOARD);
+else (no, 5 wrong tries)
+  :Booking locked;
+  stop
+endif
+:Driver completes trip (COMPLETED);
+:Student rates the ride;
+:Receipt saved in My Rides;
+stop
+@enduml

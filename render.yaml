@@ -4,7 +4,7 @@ services:
   - type: web
     name: thapar-auto-api
     runtime: docker
-    rootDir: backend
+    rootDir: code/backend
     dockerfilePath: ./Dockerfile
     plan: free
     healthCheckPath: /api/health
@@ -14,6 +14,6 @@ services:
       - key: DEMO_MODE
         value: "true"         # one-click demo accounts, no passwords
       - key: CORS_ORIGINS
-        value: https://tushkum.github.io
+        value: https://tushkum.github.io,https://tmittal24.github.io
       - key: UPLOADS_DIR
         value: /tmp/uploads

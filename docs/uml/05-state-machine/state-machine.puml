@@ -1,0 +1,30 @@
+@startuml state-machine
+!include ../_style.iuml
+title Thapar Auto: State Machine Diagram (Booking and Auto)
+
+state "Booking" as B {
+  [*] --> PENDING : book()
+  PENDING --> PAID : markPaid()
+  PENDING --> CANCELLED : cancel()
+  PAID --> CANCELLED : cancel()
+  PAID --> ONBOARD : board(otp) [otp matches]
+  PAID --> PAID : board(otp) [wrong, < 5 tries]
+  ONBOARD --> COMPLETED : driver completes trip
+  COMPLETED --> COMPLETED : rate(stars)
+  CANCELLED --> [*]
+  COMPLETED --> [*]
+}
+
+state "Auto" as A {
+  [*] --> Offline
+  Offline --> Idle : setOnline(true)\n/ queuedAt = now
+  Idle --> Offline : setOnline(false)
+  Idle --> EnRoute : dispatch()
+  EnRoute --> EnRoute : reserveSeats() [pooling]
+  EnRoute --> Idle : completeTrip()\n/ back of queue
+}
+note right of A
+  Going offline while EnRoute
+  is rejected (409 Conflict).
+end note
+@enduml

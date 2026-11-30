@@ -1,0 +1,32 @@
+@startuml deployment
+!include ../_style.iuml
+title Thapar Auto: Deployment Diagram
+
+node "Student / Driver phone" as Phone {
+  artifact "thapar_auto.apk\n(Flutter Android)" as Apk
+}
+node "Browser" as Browser {
+  artifact "Flutter web build\n+ login.html" as WebApp
+}
+node "GitHub Pages\n(tushkum.github.io/thapar-auto)" as Pages {
+  artifact "Project site\n+ web app (static)" as Site
+}
+node "Render (Docker web service)" as Render {
+  node "eclipse-temurin:17-jre container" as Container {
+    artifact "thapar-auto-api.jar\n(Spring Boot 3.3)" as Jar
+    database "H2 in-memory\n(demo data)" as H2
+  }
+}
+node "Campus server (production option)" as Campus {
+  database "MySQL 8" as MySQL
+}
+cloud "OpenStreetMap\ntile servers" as OSM
+
+Browser --> Pages : HTTPS (static files)
+WebApp --> Jar : HTTPS REST /api
+Apk --> Jar : HTTPS REST /api
+WebApp --> OSM : map tiles
+Apk --> OSM : map tiles
+Jar --> H2 : JDBC
+Jar ..> MySQL : JDBC (profile "mysql")
+@enduml

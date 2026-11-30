@@ -1,0 +1,98 @@
+{
+  "executed": "30 Nov 2026 22:46",
+  "base": "http://localhost:8080/api",
+  "results": {
+    "TA-AUTH-001": {
+      "status": "Pass",
+      "actual": "HTTP 200; session token issued for Rohan Verma"
+    },
+    "TA-AUTH-002": {
+      "status": "Pass",
+      "actual": "HTTP 403: Only @thapar.edu email addresses can register"
+    },
+    "TA-AUTH-003": {
+      "status": "Pass",
+      "actual": "Register HTTP 200; login with wrong password HTTP 401: Invalid email or password"
+    },
+    "TA-AUTH-004": {
+      "status": "Pass",
+      "actual": "5 wrong attempts → [401, 401, 401, 401, 401]; then correct password HTTP 429: Too many failed attempts. Try again in 15 minutes."
+    },
+    "TA-AUTH-005": {
+      "status": "Pass",
+      "actual": "No token → HTTP 401: Please sign in again to continue"
+    },
+    "TA-AUTH-006": {
+      "status": "Pass",
+      "actual": "Student token on driver endpoint → HTTP 403"
+    },
+    "TA-BOOK-001": {
+      "status": "Pass",
+      "actual": "HTTP 200; fare ₹20 for 2 seats, private ₹40, idle autos 3"
+    },
+    "TA-BOOK-002": {
+      "status": "Pass",
+      "actual": "seats=0 → HTTP 400; seats=8 → HTTP 400; seats=7 → HTTP 200"
+    },
+    "TA-BOOK-003": {
+      "status": "Pass",
+      "actual": "HTTP 400: Pickup and drop cannot be the same stop"
+    },
+    "TA-BOOK-004": {
+      "status": "Pass",
+      "actual": "HTTP 200; status PENDING, fare ₹20, 4-digit OTP issued, pooled=True"
+    },
+    "TA-BOOK-005": {
+      "status": "Pass",
+      "actual": "HTTP 200; pooled=True, same auto as Rohan: True"
+    },
+    "TA-BOOK-006": {
+      "status": "Pass",
+      "actual": "HTTP 200; rideType PRIVATE, fare ₹40, seats 5 = auto capacity 5"
+    },
+    "TA-BOOK-007": {
+      "status": "Pass",
+      "actual": "HTTP 400: rideType must be SHARED or PRIVATE"
+    },
+    "TA-BOOK-008": {
+      "status": "Pass",
+      "actual": "HTTP 200; status CANCELLED; driver's auto now ENROUTE, seats booked 0"
+    },
+    "TA-RIDE-001": {
+      "status": "Pass",
+      "actual": "'12' → HTTP 400 (otp must be 4 digits); wrong 4-digit OTP → HTTP 400 (Incorrect OTP. Ask the passenger to check their app.)"
+    },
+    "TA-RIDE-002": {
+      "status": "Pass",
+      "actual": "HTTP 200; booking status ONBOARD"
+    },
+    "TA-RIDE-003": {
+      "status": "Pass",
+      "actual": "HTTP 409: You are already on board; the ride can't be cancelled now"
+    },
+    "TA-DRV-002": {
+      "status": "Pass",
+      "actual": "Going offline mid-trip → HTTP 409: Finish your current trip before going offline"
+    },
+    "TA-RIDE-004": {
+      "status": "Pass",
+      "actual": "5 wrong OTPs → [400, 400, 400, 400, 400]; then correct OTP HTTP 400: Too many wrong OTPs for this passenger. Try again in a few minutes."
+    },
+    "TA-RIDE-005": {
+      "status": "Pass",
+      "actual": "HTTP 200; booking COMPLETED; today's earnings ₹0 → ₹40 (paid fares on trip ₹40); auto IDLE"
+    },
+    "TA-RIDE-007": {
+      "status": "Pass",
+      "actual": "Unpaid booking on same auto: True; status after trip end CANCELLED; not counted in earnings"
+    },
+    "TA-RIDE-006": {
+      "status": "Pass",
+      "actual": "rating 6 → HTTP 400; rating 5 → HTTP 200, saved 5★"
+    },
+    "TA-DRV-001": {
+      "status": "Pass",
+      "actual": "HTTP 200; online=False; idle autos 3 → 2 (then set back online)"
+    }
+  }
+}

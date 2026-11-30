@@ -1,0 +1,69 @@
+@startuml use-case
+!include ../_style.iuml
+left to right direction
+title Thapar Auto: Use Case Diagram
+actor Student
+actor "Driver (Captain)" as Driver
+actor "Campus Admin" as Admin
+actor "UPI App" as UPI <<external>>
+
+rectangle "Thapar Auto System" {
+  usecase "Sign in / Register\n(@thapar.edu email)" as UC1
+  usecase "Try demo account" as UC0
+  usecase "Choose pickup & drop" as UC2
+  usecase "Save favourite place" as UC3
+  usecase "Check availability\n& fare" as UC4
+  usecase "Book Shared Auto\n(₹10 per seat)" as UC5
+  usecase "Book Private Auto\n(flat ₹40)" as UC6
+  usecase "Pay driver via UPI QR" as UC7
+  usecase "Track ride on live map" as UC8
+  usecase "Show boarding OTP" as UC9
+  usecase "Cancel ride" as UC10
+  usecase "SOS / share trip" as UC11
+  usecase "Rate ride" as UC12
+  usecase "View rides & receipts" as UC13
+
+  usecase "Sign in (mobile no.)" as UD1
+  usecase "Go online / offline" as UD2
+  usecase "Wait in cyclic queue" as UD3
+  usecase "View rider manifest" as UD4
+  usecase "Verify OTP & start ride" as UD5
+  usecase "Complete trip" as UD6
+  usecase "View earnings & rating" as UD7
+  usecase "Upload UPI QR code" as UD8
+
+  usecase "Seed demo data" as UA1
+}
+
+Student --> UC0
+Student --> UC1
+Student --> UC2
+Student --> UC3
+Student --> UC13
+Student --> UC10
+Student --> UC11
+Student --> UC12
+UC2 ..> UC4 : <<include>>
+UC5 ..> UC4 : <<include>>
+UC6 ..> UC4 : <<include>>
+Student --> UC5
+Student --> UC6
+UC5 ..> UC7 : <<include>>
+UC6 ..> UC7 : <<include>>
+UC7 --> UPI
+UC8 <.. UC9 : <<extend>>
+Student --> UC8
+
+Driver --> UD1
+Driver --> UD2
+Driver --> UD4
+Driver --> UD5
+Driver --> UD6
+Driver --> UD7
+Driver --> UD8
+UD2 ..> UD3 : <<include>>
+UD6 ..> UD3 : <<include>>
+UD5 ..> UC9 : <<include>>
+
+Admin --> UA1
+@enduml

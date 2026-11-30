@@ -1,0 +1,61 @@
+@startgantt gantt
+title Thapar Auto: Project Schedule (Aug–Nov 2026)
+skinparam defaultFontName Helvetica
+printscale weekly
+scale 2
+Project starts 2026-08-03
+saturday are closed
+sunday are closed
+
+-- Phase 1: Proposal --
+[Problem study & stakeholder survey] as [T1] lasts 5 days
+[Requirements & scope] as [T2] lasts 5 days
+[T2] starts at [T1]'s end
+[Proposal document & slides] as [T3] lasts 5 days
+[T3] starts at [T2]'s end
+[Proposal submission] happens at [T3]'s end
+
+-- Phase 2: Design --
+[UML: use case, class, sequence, activity] as [T4] lasts 7 days
+[T4] starts at [T3]'s end
+[Database schema & API contract] as [T5] lasts 5 days
+[T5] starts at [T3]'s end
+[UI wireframes] as [T6] lasts 5 days
+[T6] starts at [T4]'s end
+
+-- Phase 3: Prototype --
+[Flutter app: booking flow] as [T7] lasts 10 days
+[T7] starts at [T6]'s end
+[Node.js prototype backend + pooling] as [T8] lasts 8 days
+[T8] starts at [T5]'s end
+[Prototype report & presentation] as [T9] lasts 5 days
+[T9] starts at [T7]'s end
+[Prototype demo] happens at [T9]'s end
+
+-- Phase 4: Build --
+[Spring Boot API, Flyway, security] as [T10] lasts 12 days
+[T10] starts at [T9]'s end
+[Client on new API, web login, demo mode] as [T11] lasts 8 days
+[T11] starts at [T10]'s end
+[Live campus map] as [T12] lasts 4 days
+[T12] starts at [T11]'s end
+[Ride OTP, ratings, earnings, SOS] as [T13] lasts 6 days
+[T13] starts at [T12]'s end
+[Ride types, online toggle, UI overhaul] as [T14] lasts 5 days
+[T14] starts at [T13]'s end
+
+-- Phase 5: Test, deploy, document --
+[Unit, integration & contract tests] as [T15] lasts 10 days
+[T15] starts at [T11]'s end
+[Manual test cases] as [T16] lasts 4 days
+[T16] starts at [T14]'s end
+[Deployment: Render + GitHub Pages] as [T17] lasts 3 days
+[T17] starts at [T14]'s end
+[UML set (8), final report & slides] as [T18] lasts 5 days
+[T18] starts at [T16]'s end
+[Final submission] happens at [T18]'s end
+
+[T7] is colored in #FDE2E4/#B81420
+[T10] is colored in #FDE2E4/#B81420
+[T14] is colored in #FDE2E4/#B81420
+@endgantt

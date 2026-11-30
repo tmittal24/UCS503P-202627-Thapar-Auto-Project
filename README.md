@@ -8,8 +8,8 @@
 ***A Stop-Ordered Ride Pooling, Dispatch & UPI Settlement Platform***
 
 [![Frontend](https://img.shields.io/badge/Frontend-Flutter%20%2F%20Dart-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
-[![Backend](https://img.shields.io/badge/Backend-Node.js%20%2F%20Express-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://expressjs.com/)
-[![Database](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Backend](https://img.shields.io/badge/Backend-Spring%20Boot%203%20%2F%20Java%2017-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Database](https://img.shields.io/badge/Database-MySQL%20%2F%20H2-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Docs](https://img.shields.io/badge/Docs-MkDocs%20%2F%20LaTeX-008080?style=flat-square)](https://www.mkdocs.org/)
 
 📖 **Project Site:** [tmittal24.github.io/UCS503P-202627-Thapar-Auto-Project](https://tmittal24.github.io/UCS503P-202627-Thapar-Auto-Project)
@@ -38,21 +38,30 @@ then run trips from a dashboard showing queue position, current riders, and trip
 
 ## Tech Stack
 
-- **Frontend:** Flutter (Android + Web), Provider, `shared_preferences`
-- **Auth:** Firebase Auth + Google Sign-In, restricted to `@thapar.edu`
-- **Backend:** Node.js + Express, `multer` for QR uploads
-- **Database:** SQLite via `better-sqlite3`
+- **Frontend:** Flutter (Android + Web), Provider, `shared_preferences`, `flutter_map` (OpenStreetMap)
+- **Backend:** Java 17, Spring Boot 3.3 (Web, Security, Data JPA, Validation), Flyway migrations
+- **Database:** MySQL 8 in production; H2 for development, tests and the hosted demo
+- **Auth:** BCrypt passwords restricted to `@thapar.edu` (students) and mobile numbers (drivers); hashed bearer sessions; one-click demo accounts
+- **Prototype stage:** Node.js + Express + SQLite with Google Sign-In (kept in `code/prototype-backend`)
+- **Companion app:** Firebase E-Rickshaw app (`code/e-rickshaw`)
 
 ## Repository Layout
 
 | Path | Contents |
 | :--- | :--- |
-| [`code/`](code) | Application source — `backend/` (Express API) and `frontend/` (Flutter app) |
+| [`code/frontend/`](code/frontend) | Flutter app for students and drivers (Android + web) |
+| [`code/backend/`](code/backend) | Spring Boot REST API: matching engine, bookings, OTP, ratings, earnings |
+| [`code/prototype-backend/`](code/prototype-backend) | Prototype-stage Node.js + Express + SQLite server |
+| [`code/e-rickshaw/`](code/e-rickshaw) | Firebase-based E-Rickshaw app adapted for Thapar (credited, see its README) |
 | [`docs/`](docs) | System design diagrams and the MkDocs source for the project site |
+| [`docs/uml/`](docs/uml) | 8 UML diagrams, one folder each (PlantUML source, PNG, SVG) |
+| [`docs/gantt/`](docs/gantt) | Gantt chart, Aug–Nov 2026 |
+| [`docs/test-cases/`](docs/test-cases) | 29 executed test cases (course template) and the script that runs them |
+| [`docs/simulation/`](docs/simulation) | Animated simulation of the matching process (40 s and full versions) |
 | [`journals/`](journals) | Weekly engineering journals, one folder per team member |
-| [`project-proposal/`](project-proposal) | LaTeX project proposal and compiled PDF |
-| [`project-report-prototype-stage/`](project-report-prototype-stage) | Prototype-stage evaluation report |
-| [`project-report-final/`](project-report-final) | Final project report |
+| [`project-proposal/`](project-proposal) | Project proposal (LaTeX + PDF), proposal slides, and the Week 1 pitch deck |
+| [`project-report-prototype-stage/`](project-report-prototype-stage) | Prototype report and slides (LaTeX + PDF), plus the team's prototype document |
+| [`project-report-final/`](project-report-final) | Final report and slides (LaTeX + PDF) |
 
 ## Running Locally
 
@@ -60,8 +69,8 @@ then run trips from a dashboard showing queue position, current riders, and trip
 
 ```bash
 cd code/backend
-npm install
-npm start
+./gradlew bootRun        # http://localhost:8080, demo mode with sample students and drivers
+./gradlew test           # 40 tests
 ```
 
 **Frontend**
@@ -69,11 +78,15 @@ npm start
 ```bash
 cd code/frontend
 flutter pub get
-flutter run
+flutter run -d chrome    # or: flutter build apk --release --dart-define=API_ORIGIN=http://<laptop-ip>:8080
+flutter test             # 10 tests
 ```
 
-Firebase credentials (`google-services.json`) are excluded from version control and must be
-supplied locally for Google Sign-In to work.
+On the web, `web/login.html` is the sign-in page; in demo mode, pick any student or driver.
+The E-Rickshaw app in `code/e-rickshaw` needs its own Firebase credentials supplied locally.
+
+**Live demo:** web app at https://tushkum.github.io/thapar-auto/app/, API at https://thapar-auto.onrender.com
+(free tier; the first request after a pause takes about a minute).
 
 ## Documentation Site
 

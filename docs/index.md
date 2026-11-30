@@ -103,10 +103,15 @@ version control on purpose.
 
 | What it is | Where |
 |---|---|
-| Project proposal (LaTeX + PDF) — problem framing, methodology, architecture | [Proposal PDF](project-proposal/thapar_auto_proposal.pdf) |
-| Week 1 pitch deck | [Campus-Ride-Deck.pptx](Campus-Ride-Deck.pptx) |
-| Prototype-stage evaluation report | [prototype_document.pdf](prototype_document.pdf) |
-| Prototype-stage presentation | [Thapar_Auto_Prototype_Presentation.pptx](Thapar_Auto_Prototype_Presentation.pptx) |
+| Project proposal (LaTeX + PDF) — problem framing, methodology, architecture | [Proposal PDF](project-proposal/thapar_auto_proposal.pdf) · [Proposal slides](project-proposal/slides/proposal-slides.pdf) |
+| Week 1 pitch deck | [Campus-Ride-Deck.pptx](project-proposal/pitch-deck/Campus-Ride-Deck.pptx) |
+| Prototype-stage evaluation report | [prototype_document.pdf](project-report-prototype-stage/team-prototype-document/prototype_document.pdf) · [Prototype report](project-report-prototype-stage/prototype-report.pdf) |
+| Prototype-stage presentation | [Prototype slides (PDF)](project-report-prototype-stage/prototype-slides.pdf) |
+| Final project report and presentation | [Final report](project-report-final/final-report.pdf) · [Final slides](project-report-final/final-slides.pdf) |
+| UML diagrams (8, one folder each) | [UML diagrams](uml/README.md) |
+| Gantt chart, Aug–Nov 2026 | [Gantt chart](gantt/README.md) |
+| Test cases (29, executed) | [Test cases](test-cases/README.md) · [Spreadsheet](test-cases/Thapar_Auto_Test_Cases.xlsx) |
+| Simulation of the matching process | [Simulation (40 s)](simulation/current-matching-simulation-40s.mp4) · [Full (79 s)](simulation/current-matching-simulation.mp4) |
 | Use-case diagram, DFDs (L0–L2), ER diagram, activity diagram | [System Design Diagrams](Thapar_Auto_System_Design_Diagrams.md) |
 
 ---

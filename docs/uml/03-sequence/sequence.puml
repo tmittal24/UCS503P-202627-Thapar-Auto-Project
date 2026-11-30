@@ -1,0 +1,44 @@
+@startuml sequence
+!include ../_style.iuml
+title Thapar Auto: Sequence Diagram (book a shared ride and board with OTP)
+autonumber
+actor Student
+participant "Flutter App" as App
+participant "Spring Security\nToken Filter" as Filter
+participant "BookingController" as BC
+participant "MatchingService" as MS
+participant "AutoRepository" as AR
+database "MySQL / H2" as DB
+actor "Driver" as Driver
+
+Student -> App : choose pickup, drop, seats
+App -> Filter : GET /api/availability (Bearer token)
+Filter -> BC : authenticated STUDENT
+BC -> MS : availability(pickup, drop, seats)
+MS -> AR : findPoolable(direction, pickup)
+AR -> DB : SELECT ... online = true
+DB --> AR : autos
+MS --> BC : poolable autos, idle count, fares
+BC --> App : 200 AvailabilityView
+Student -> App : tap "Book Shared Auto"
+App -> BC : POST /api/bookings {rideType: SHARED}
+BC -> MS : book(...)
+MS -> AR : lock auto FOR UPDATE
+alt an en-route auto can pool
+  MS -> MS : auto.reserveSeats(n)
+else no pool
+  MS -> AR : findIdleForUpdate (queue head)
+  MS -> MS : auto.dispatch(direction, pickup, drop)
+end
+MS -> DB : INSERT booking (status PENDING, OTP)
+MS --> BC : Booking
+BC --> App : 201 BookingView
+Student -> App : pay driver's UPI QR, tap "I've paid"
+App -> BC : POST /api/bookings/{id}/pay
+BC --> App : status PAID, OTP shown
+Student -> Driver : reads 4-digit OTP aloud
+Driver -> App : enter OTP
+App -> BC : POST /api/autos/mine/bookings/{id}/board
+BC -> DB : constant-time OTP check, status ONBOARD
+BC --> App : 200 (ride started)
+@enduml

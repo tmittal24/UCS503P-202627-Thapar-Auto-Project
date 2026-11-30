@@ -1,0 +1,59 @@
+% Shared look for Thapar Auto reports. Compile with XeLaTeX or Tectonic.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{thapar-report}
+\RequirePackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.95]
+\RequirePackage[a4paper,margin=2.5cm]{geometry}
+\RequirePackage{graphicx,float,booktabs,tabularx,longtable,array,enumitem,caption,amsmath}
+\RequirePackage[table]{xcolor}
+\RequirePackage{titlesec,fancyhdr,listings}
+\RequirePackage[hidelinks]{hyperref}
+\definecolor{tared}{HTML}{E11D2A}
+\definecolor{tadark}{HTML}{B81420}
+\definecolor{taink}{HTML}{1A1A1A}
+\definecolor{tagrey}{HTML}{6B7280}
+\definecolor{tasoft}{HTML}{FFF1F2}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{taink}}
+  {\color{tared}\large CHAPTER \thechapter}{4pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{taink}}{\color{tared}\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{taink}}{\color{tared}\thesubsection}{0.8em}{}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.25}
+\captionsetup{font=small,labelfont={bf,color=tadark}}
+\setlist{itemsep=2pt,topsep=4pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{tagrey}Thapar Auto}
+\fancyhead[R]{\small\color{tagrey}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\lstset{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{tagrey!40},
+  backgroundcolor=\color{tasoft!40},breaklines=true,columns=fullflexible,
+  keywordstyle=\color{tadark}\bfseries,commentstyle=\color{tagrey}\itshape,showstringspaces=false}
+\newcommand{\ph}[1]{\textcolor{tagrey}{[#1]}}
+\newcommand{\Rs}{Rs.\,}
+\newcommand{\code}[1]{\texttt{#1}}
+% \thaparTitle{DOCUMENT TYPE}{subtitle}{month year}
+\newcommand{\thaparTitle}[3]{%
+\begin{titlepage}\centering
+{\color{tared}\rule{\linewidth}{3pt}}\par\vspace{1.2cm}
+{\large\bfseries\color{tagrey} #1}\par\vspace{0.6cm}
+{\fontsize{40}{44}\selectfont\bfseries\color{taink} Thapar Auto}\par\vspace{0.3cm}
+{\Large\color{tadark} #2}\par\vspace{1.4cm}
+{\large Course: \textbf{UCS553 -- Enterprise Web Application}}\par\vspace{1.2cm}
+{\large\bfseries Submitted by}\par\vspace{0.3cm}
+\begin{tabular}{ll}
+\textbf{1024030784} & Trijal \\
+\textbf{1024030778} & Arpita \\
+\textbf{1024031079} & Tushit \\
+\end{tabular}\par\vspace{1cm}
+{\large\bfseries Under the guidance of}\par\vspace{0.2cm}
+{\large \ph{Guide Name}, \ph{Designation}}\par\vfill
+{\bfseries Computer Science and Engineering Department}\par
+{\bfseries Thapar Institute of Engineering and Technology, Patiala}\par\vspace{0.3cm}
+{#3}\par\vspace{0.6cm}
+{\color{tared}\rule{\linewidth}{3pt}}
+\end{titlepage}}

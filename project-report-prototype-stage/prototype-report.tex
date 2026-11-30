@@ -1,0 +1,161 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage{thapar-report}
+
+\begin{document}
+\thaparTitle{PROTOTYPE REPORT}{Working prototype of booking and seat pooling}{September 2026}
+
+\pagenumbering{roman}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+This report describes the first working prototype of Thapar Auto, demonstrated on 29 September 2026. Its purpose was to prove the core idea from the proposal: a student books a seat between two campus stops, and the server either pools them into an auto already travelling the same way or dispatches the next idle auto from a fair queue.
+
+The prototype has a Flutter client that runs on Android and in a browser. It talks over HTTP/JSON to a Node.js and Express server that stores data in SQLite across six tables. Students sign in with Google, restricted to the \code{thapar.edu} domain, and the server checks the Google token itself before issuing an opaque session token stored only as a SHA-256 hash. The complete student journey works end to end: sign-in, availability preview, booking, the driver's UPI QR code and seat confirmation. Drivers can register, see their queue position and passenger list, and close a trip.
+
+The report covers the prototype's architecture, data model, matching algorithm, screens and testing. It closes with what the prototype taught us and the plan for the final system: a Spring Boot backend with transactions and row locks, password sign-in, ride OTPs, ratings and a redesigned interface.
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\section{Purpose of the prototype}
+The proposal identified one risky idea that the rest of the project depends on: \emph{seat pooling} on a fixed loop of stops. If pooling could not be computed reliably from nothing more than stop order and direction, the rest of the design would need to change. The prototype was therefore built to answer three questions quickly:
+\begin{enumerate}
+\item Can the server decide, from stop order alone, whether an auto on the road can still pick up a new rider and drop them?
+\item Does a first-in-first-out idle queue give fair dispatch among drivers?
+\item Can one Flutter codebase serve students and drivers on Android and the web?
+\end{enumerate}
+\section{What was built}
+\begin{itemize}
+\item Student sign-in with Google, limited to \code{@thapar.edu}.
+\item A stop catalogue of six ordered stops: Main Gate, Hostel A, Hostel B, Academic Block, Library, Sports Complex.
+\item Availability preview, booking with pooling or dispatch, flat fare of \Rs10 per seat.
+\item The driver's UPI QR code on the payment screen, and a ``Confirm seat'' step.
+\item Driver registration, queue position, passenger manifest, complete trip.
+\end{itemize}
+
+\chapter{Architecture}
+\section{Two tiers}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Tier} & \textbf{Technology} \\
+\midrule
+Client & Flutter 3 (Dart), provider for state, http for REST calls, shared\_preferences for the session \\
+Server & Node.js with Express 4; \code{better-sqlite3} for SQLite; \code{google-auth-library} to verify Google ID tokens; \code{multer} for QR uploads \\
+Database & SQLite, one file, six tables \\
+\bottomrule
+\end{tabularx}
+\caption{Prototype stack}
+\end{table}
+The client holds no business rules. Every decision about fares, pooling and queue order is made on the server, so two clients cannot disagree.
+
+\section{REST endpoints}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+GET & /locations & Ordered campus stops \\
+POST & /students & Sign in with a Google ID token \\
+POST & /drivers & Register a driver (with UPI QR upload) \\
+GET & /availability & Preview poolable and idle autos, fare \\
+POST & /bookings & Book seats (pool or dispatch) \\
+POST & /bookings/:id/pay & Student confirms UPI payment \\
+GET & /students/:id/bookings & Student's bookings \\
+GET & /autos/:id/bookings & Driver's manifest \\
+GET & /autos/:id/queue-position & Place in the idle queue \\
+POST & /autos/:id/complete-trip & Close the trip, re-queue the auto \\
+POST & /logout & Revoke the session \\
+\bottomrule
+\end{tabularx}
+\caption{Prototype API}
+\end{table}
+
+\section{Data model}
+Six tables: \code{locations}, \code{students}, \code{drivers}, \code{autos}, \code{bookings} and \code{sessions}. An auto belongs to one driver and records its status (\code{IDLE} or \code{ENROUTE}), seats booked, direction, the start, current and end stop order of its committed route, and the time it joined the idle queue. A booking links a student to an auto with pickup, drop, seats, fare, a pooled flag and a payment status.
+
+\chapter{The Matching Algorithm}
+Stops are numbered 1 to 6 along the loop. A trip from stop $p$ to stop $d$ travels \emph{forward} if $p<d$ and \emph{backward} otherwise.
+\begin{enumerate}
+\item \textbf{Pool first.} Find autos that are en route in the same direction, have enough free seats, have not yet passed $p$, and whose route can be extended to cover $d$. Choose the most loaded one (best fit), so emptier autos stay free for routes nothing else can serve.
+\item \textbf{Otherwise dispatch.} Take the idle auto that has waited longest (earliest \code{queued\_at}) with enough capacity, set its route to $p \rightarrow d$, and mark it en route.
+\item \textbf{Reserve seats} and create the booking with fare $=$ seats $\times$ \Rs10.
+\item \textbf{Completing a trip} returns the auto to the back of the idle queue.
+\end{enumerate}
+\begin{lstlisting}[language=Java,caption={Pooling test, in outline}]
+candidates = autos where status = ENROUTE and direction = tripDirection
+               and capacity - seatsBooked >= seats
+               and hasNotPassed(pickup) and canServe(drop)
+auto = candidates.maxBy(seatsBooked) ?: idleQueue.first(capacity >= seats)
+\end{lstlisting}
+
+\chapter{Screens}
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\linewidth]{figures/proto-main-role-select.jpg}\hfill
+\includegraphics[width=0.48\linewidth]{figures/proto-booking-form.jpg}
+\caption{Role selection (left) and the booking form (right)}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\linewidth]{figures/proto-campus-stops-dropdown.jpg}\hfill
+\includegraphics[width=0.48\linewidth]{figures/proto-availability-2seats-fare20.jpg}
+\caption{Choosing a stop (left); availability for two seats, fare \Rs20 (right)}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\linewidth]{figures/proto-availability-pooling.jpg}\hfill
+\includegraphics[width=0.48\linewidth]{figures/proto-payment-upi-qr.jpg}
+\caption{An en-route auto offered for pooling (left); payment with the driver's UPI QR (right)}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\linewidth]{figures/proto-seat-confirmed.jpg}\hfill
+\includegraphics[width=0.48\linewidth]{figures/proto-driver-login-unavailable-web.jpg}
+\caption{Seat confirmed (left); driver sign-in, Android-only in the prototype (right)}
+\end{figure}
+
+\chapter{Testing}
+\begin{itemize}
+\item Five unit cases for Google token verification (\code{auth.test.js}), with Google's endpoint stubbed: a token issued to another app (substitution attack), a gmail.com user, an unverified Thapar email and a token without an email are all rejected; a verified \code{@thapar.edu} email is accepted.
+\item Manual end-to-end runs of the booking journey on Android and Chrome, including the pooling case shown above.
+\item Manual checks of the fare (\Rs10 per seat) for one to four seats and of the queue order after completing a trip.
+\end{itemize}
+
+\chapter{Findings and Plan for the Final System}
+\section{What the prototype proved}
+\begin{itemize}
+\item Pooling can be decided from stop order and direction alone, with no GPS.
+\item The FIFO queue gives predictable, fair dispatch.
+\item One Flutter codebase serves both roles on Android and the web.
+\end{itemize}
+\section{Problems found}
+\begin{enumerate}
+\item \textbf{Race on the last seat.} Two simultaneous bookings could both succeed for one remaining seat, because SQLite access was not wrapped in a locking transaction.
+\item \textbf{No trip lifecycle.} Bookings recorded payment but not boarding or completion, so past and active rides could not be told apart.
+\item \textbf{Google sign-in friction.} It needed Firebase configuration per platform and blocked demos on machines without it; the driver flow did not work on the web.
+\item \textbf{No ride verification or safety.} Anyone could claim to be the booked rider.
+\item \textbf{Plain interface.} The default Material purple theme looked unfinished.
+\end{enumerate}
+\section{Plan for the final system}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{X X}
+\toprule
+\textbf{Problem} & \textbf{Planned change} \\
+\midrule
+Seat race & Spring Boot service with \code{@Transactional} and pessimistic row locks, plus \code{@Version} on autos \\
+No lifecycle & Booking states PENDING, PAID, ONBOARD, COMPLETED, CANCELLED; versioned schema with Flyway \\
+Sign-in friction & Password sign-in with BCrypt and lockout; a demo mode with one-click sample accounts \\
+No verification & 4-digit ride OTP the driver must enter; ratings; SOS and share-trip \\
+Plain UI & Red-and-white redesign in the style of Uber, Rapido and Ola; live campus map \\
+\bottomrule
+\end{tabularx}
+\caption{From prototype to final system}
+\end{table}
+
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\begin{enumerate}[label={[\arabic*]}]
+\item Express 4 API reference. \url{https://expressjs.com/en/4x/api.html}
+\item better-sqlite3 documentation. \url{https://github.com/WiseLibs/better-sqlite3}
+\item Google Identity: verify ID tokens on a backend server. \url{https://developers.google.com/identity/sign-in/web/backend-auth}
+\item Flutter documentation. \url{https://docs.flutter.dev}
+\end{enumerate}
+\end{document}

@@ -1,0 +1,152 @@
+@startuml class
+!include ../_style.iuml
+title Thapar Auto: Class Diagram (domain + services)
+hide empty members
+
+package "domain" {
+  abstract class BaseEntity {
+    - isNew : boolean
+    + isNew() : boolean
+  }
+  class Student {
+    - id : String
+    - name : String
+    - email : String
+    - passwordHash : String
+    - createdAt : Instant
+    + rename(newName)
+  }
+  class Driver {
+    - id : String
+    - name : String
+    - phone : String
+    - capacity : int
+    - vehicleNumber : String
+    - qrCodeUrl : String
+    - passwordHash : String
+    + updateProfile(name, capacity, vehicleNo)
+  }
+  class Auto {
+    - id : String
+    - capacity : int
+    - status : AutoStatus
+    - seatsBooked : int
+    - direction : Direction
+    - startStopOrder : Integer
+    - currentStopOrder : Integer
+    - endStopOrder : Integer
+    - queuedAt : Instant
+    - online : boolean
+    - version : long
+    + seatsAvailable() : int
+    + dispatch(dir, pickup, drop)
+    + widenRoute(pickup, drop)
+    + reserveSeats(n)
+    + releaseSeats(n)
+    + canPickUp(order) : boolean
+    + canServeDrop(order) : boolean
+    + setOnline(flag)
+    + completeTrip()
+  }
+  class Booking {
+    - id : String
+    - seats : int
+    - fare : int
+    - status : BookingStatus
+    - rideType : RideType
+    - pooled : boolean
+    - otp : String
+    - rating : Integer
+    - feedback : String
+    - createdAt : Instant
+    - paidAt : Instant
+    - boardedAt : Instant
+    - completedAt : Instant
+    - cancelledAt : Instant
+    + markPaid()
+    + board(code)
+    + markCompleted()
+    + cancel()
+    + rate(stars, comment)
+  }
+  class Location {
+    - id : String
+    - name : String
+    - stopOrder : int
+  }
+  class AuthSession {
+    - tokenHash : String
+    - principalId : String
+    - principalType : PrincipalType
+    - expiresAt : Instant
+    + isExpired() : boolean
+  }
+  enum AutoStatus {
+    IDLE
+    ENROUTE
+  }
+  enum BookingStatus {
+    PENDING
+    PAID
+    ONBOARD
+    COMPLETED
+    CANCELLED
+  }
+  enum RideType {
+    SHARED
+    PRIVATE
+  }
+  enum Direction {
+    FORWARD
+    BACKWARD
+  }
+}
+
+package "service" {
+  class MatchingService {
+    + availability(pickup, drop, seats)
+    + book(student, pickup, drop, seats, type) : Booking
+  }
+  class BookingService {
+    + confirmPayment(id)
+    + cancel(id)
+    + rate(id, stars, text)
+  }
+  class DriverService {
+    + setOnline(driverId, flag)
+    + boardPassenger(bookingId, otp)
+    + completeTrip(driverId)
+    + earningsOf(driverId)
+  }
+  class AuthService {
+    + register(...)
+    + login(...) : token
+  }
+  class LoginAttemptService {
+    + recordFailure(key)
+    + isLocked(key) : boolean
+  }
+}
+
+BaseEntity <|-- Student
+BaseEntity <|-- Driver
+BaseEntity <|-- Auto
+BaseEntity <|-- Booking
+BaseEntity <|-- AuthSession
+Driver "1" -- "1" Auto : drives >
+Student "1" -- "0..*" Booking : makes >
+Auto "1" -- "0..*" Booking : carries >
+Booking "*" --> "1" Location : pickup
+Booking "*" --> "1" Location : dropOff
+Auto ..> AutoStatus
+Auto ..> Direction
+Booking ..> BookingStatus
+Booking ..> RideType
+MatchingService ..> Auto
+MatchingService ..> Booking
+BookingService ..> Booking
+DriverService ..> Auto
+DriverService ..> Booking
+AuthService ..> AuthSession
+AuthService ..> LoginAttemptService
+@enduml

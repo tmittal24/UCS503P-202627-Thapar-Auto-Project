@@ -1,0 +1,168 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{thapar-beamer}
+\newcommand{\shot}[1]{\includegraphics[height=0.72\textheight]{figures/#1}}
+
+\begin{document}
+\thaparCover{Final Presentation}{Campus rides, Uber-style, built for Thapar}{November 2026}
+
+\begin{frame}{The problem}
+\begin{itemize}
+\item Six-stop e-auto loop, \Rs10 a seat, but \textbf{no shared information}
+\item Students wait blind; autos pass with empty seats
+\item No fair turn-taking for drivers, no records, no ride safety
+\end{itemize}
+\vspace{0.4cm}
+\begin{block}{Thapar Auto}
+Book a shared seat or a whole auto in a few taps. The server pools riders and dispatches drivers fairly.
+\end{block}
+\end{frame}
+
+\begin{frame}{What it does}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Students}
+\begin{itemize}
+\item Live campus map, ``Where to?''
+\item Shared \Rs10/seat or Private \Rs40
+\item Saved places
+\item OTP boarding, driver card, call / share / SOS
+\item Ratings, history, receipts
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Captains (drivers)}
+\begin{itemize}
+\item Online / offline switch
+\item Fair FIFO queue position
+\item Rider list, enter OTP to start
+\item Complete trip, earnings, rating
+\item UPI QR upload
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The student journey}
+\centering
+\shot{02-home.jpg}\hfill\shot{04-ride-options.jpg}\hfill\shot{06-ride.jpg}\hfill\shot{09-receipt.jpg}
+\end{frame}
+
+\begin{frame}{The Captain's view}
+\begin{columns}[c]
+\column{0.38\textwidth}\centering\shot{07-captain.jpg}
+\column{0.6\textwidth}
+\begin{itemize}
+\item Header turns grey when offline
+\item Cannot go offline mid-trip (409)
+\item Seats-filled ring, live trip map
+\item ``Enter OTP'' per rider
+\item Earnings count only paid rides
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Architecture}
+\centering\includegraphics[height=0.78\textheight]{figures/component.png}
+\end{frame}
+
+\begin{frame}{Stack}
+\small
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Backend & Java 17, Spring Boot 3.3 (Web, JPA, Security, Validation), Flyway, Gradle \\
+Database & MySQL 8 in production; H2 for dev, tests and demo \\
+Client & Flutter 3.35: Android + web from one codebase; OpenStreetMap via flutter\_map \\
+Docs & PlantUML, LaTeX (Tectonic), test sheet in the course template \\
+Deploy & Docker on Render (API), GitHub Pages (web app + site) \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}[fragile]{Seat pooling without double-booking}
+\begin{itemize}
+\item Candidate autos read with \texttt{SELECT ... FOR UPDATE} inside one transaction
+\item Pool into the \textbf{fullest} compatible auto (best fit), else dispatch the \textbf{longest-waiting} idle auto
+\item \texttt{@Version} on Auto as a second guard; offline autos excluded
+\end{itemize}
+\vspace{0.2cm}
+\centering\includegraphics[height=0.42\textheight]{figures/sequence.png}
+\end{frame}
+
+\begin{frame}{Ride lifecycle}
+\centering\includegraphics[height=0.78\textheight]{figures/state-machine.png}
+\end{frame}
+
+\begin{frame}{Security}
+\begin{itemize}
+\item Only \texttt{@thapar.edu} emails can register (403 otherwise)
+\item BCrypt passwords; 5 failed sign-ins $\rightarrow$ 15-minute lockout (429)
+\item Random 256-bit session tokens, stored only as SHA-256 hashes, expiring, revocable
+\item Default-deny, role-based routes: a student token on a driver route gets 403
+\item OTP from \texttt{SecureRandom}, constant-time compare, locked after 5 wrong tries
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Design: 8 UML diagrams}
+\centering
+\includegraphics[height=0.33\textheight]{figures/use-case.png}\hspace{2pt}
+\includegraphics[height=0.33\textheight]{figures/class.png}\hspace{2pt}
+\includegraphics[height=0.33\textheight]{figures/activity.png}\hspace{2pt}
+\includegraphics[height=0.33\textheight]{figures/deployment.png}\\[4pt]
+\includegraphics[height=0.3\textheight]{figures/sequence.png}\hspace{2pt}
+\includegraphics[height=0.3\textheight]{figures/state-machine.png}\hspace{2pt}
+\includegraphics[height=0.3\textheight]{figures/component.png}\hspace{2pt}
+\includegraphics[height=0.3\textheight]{figures/communication.png}\\
+\small Use case · Class · Activity · Deployment · Sequence · State · Component · Communication
+\end{frame}
+
+\begin{frame}{Testing}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item \textbf{40} JUnit tests (unit + full-context HTTP)
+\item \textbf{10} Flutter tests, sharing JSON contract fixtures with the backend
+\item \textbf{29} test cases in the course template: 23 API (scripted), 6 UI (manual), all pass
+\end{itemize}
+\column{0.5\textwidth}
+\begin{block}{Defect found: DEF-001}
+Completing a trip counted \emph{unpaid} bookings as driver earnings. Fixed: unpaid bookings are cancelled at trip end. Covered by TA-RIDE-007 and a new JUnit test.
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Deployment}
+\centering\includegraphics[height=0.62\textheight]{figures/deployment.png}
+\begin{itemize}
+\item API: Docker image on Render (free tier sleeps when idle; demo data resets)
+\item Web app and project site on GitHub Pages
+\end{itemize}
+\end{frame}
+
+\begin{frame}{From proposal to final}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{figures/gantt.png}
+\column{0.5\textwidth}
+\begin{itemize}
+\item Aug: proposal, requirements
+\item Sep: Node.js prototype proved pooling
+\item Oct: Spring Boot rebuild, security, tests
+\item Nov: OTP, ratings, ride types, redesign, deploy
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Limitations and next steps}
+\begin{itemize}
+\item Real GPS feed from drivers for true ETAs (map positions are simulated now)
+\item Verified UPI payments via intent callback or gateway
+\item Push updates (WebSockets / FCM) instead of 5-second polling
+\item Admin console: fleet, fares, occupancy reports
+\item Campus security line in SOS (needs the institute's number)
+\end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+\centering\vspace{2.2cm}
+{\Huge\bfseries\color{tared} Thank you}\\[0.4cm]
+{\large Live demo \quad·\quad Questions}
+\end{frame}
+\end{document}

@@ -1,0 +1,135 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{thapar-beamer}
+
+\begin{document}
+\thaparCover{Project Proposal}{Shared campus rides, booked in a tap}{August 2026}
+
+\begin{frame}{The problem}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item Students can't see if an auto is coming or has room
+\item Drivers can't see who is waiting further along
+\item Autos run half empty while students wait
+\end{itemize}
+\column{0.5\textwidth}
+\begin{itemize}
+\item Drivers jostle at the gate; no fair turn-taking
+\item No record of trips, fares or earnings
+\item No rider identity, ride check or SOS
+\end{itemize}
+\end{columns}
+\vspace{0.6cm}
+\begin{block}{In one line}
+Both sides hold information the other needs, and nothing connects them.
+\end{block}
+\end{frame}
+
+\begin{frame}{Our idea: Uber / Rapido, built for one campus}
+\begin{itemize}
+\item Student picks \textbf{pickup} and \textbf{drop} from six campus stops and sees the fare
+\item Server \textbf{pools} them into an auto already going that way, or dispatches the \textbf{next idle auto} in a fair queue
+\item Flat \textbf{\Rs10 per seat}, paid by UPI straight to the driver
+\item Drivers get a dashboard: queue position, riders, earnings
+\item Only \texttt{@thapar.edu} students can sign up
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Objectives}
+\begin{enumerate}
+\item Book seats between any two stops, fare shown up front
+\item Pool riders before dispatching a new auto
+\item Fair FIFO queue of idle autos
+\item Driver dashboard with manifest and trip completion
+\item Secure, institution-only access (hashed passwords and tokens)
+\item One codebase for Android and web
+\item Tested, documented, deployed
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{How it compares}
+\small
+\begin{tabularx}{\linewidth}{l X X X}
+\toprule
+ & \textbf{Uber / Ola} & \textbf{Rapido} & \textbf{Thapar Auto} \\
+\midrule
+Users & Anyone & Anyone & Campus only \\
+Routes & Any address & Any address & Six-stop loop \\
+Pooling & Optional & Some cities & Default \\
+Dispatch & Nearest & Nearest & Fair queue \\
+Fare & Dynamic & Dynamic & Flat \Rs10/seat \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Modules}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item M1 Authentication
+\item M2 Stops and routing
+\item M3 Availability preview
+\item M4 Booking and pooling
+\end{itemize}
+\column{0.5\textwidth}
+\begin{itemize}
+\item M5 UPI payment
+\item M6 Driver dashboard
+\item M7 Ride history
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Draft use cases}
+\centering\includegraphics[height=0.78\textheight]{figures/use-case.png}
+\end{frame}
+
+\begin{frame}{Technology}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+\textbf{Layer} & \textbf{Choice} & \textbf{Why} \\
+\midrule
+Client & Flutter & Android + web from one codebase \\
+Prototype API & Node.js, SQLite & Prove the pooling logic quickly \\
+Final API & Spring Boot 3, Java 17 & Transactions, security, course fit \\
+Database & MySQL / H2 & Row locks, foreign keys \\
+Maps & OpenStreetMap & Free, no key \\
+Hosting & Render + GitHub Pages & Free tiers \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Feasibility}
+\begin{itemize}
+\item \textbf{Technical:} mature open-source stack; concurrency handled with database locks
+\item \textbf{Economic:} zero cost, using free hosting, free maps and UPI with no gateway
+\item \textbf{Operational:} students and drivers already use smartphones and UPI
+\item \textbf{Schedule:} 17 weeks with slack before the final deadline
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Plan}
+\centering\includegraphics[width=0.95\linewidth,height=0.8\textheight,keepaspectratio]{figures/gantt.png}
+\end{frame}
+
+\begin{frame}{Team}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Trijal & Backend: matching engine, booking transaction, database \\
+Arpita & Driver side: onboarding, dashboard, trip lifecycle \\
+Tushit & Student app: booking flow, availability, payment \\
+\bottomrule
+\end{tabularx}
+\vspace{0.8cm}
+\begin{block}{Milestones}
+Proposal 21 Aug \quad·\quad Prototype 29 Sep \quad·\quad Final 30 Nov 2026
+\end{block}
+\end{frame}
+
+\begin{frame}[plain]
+\centering\vspace{2.5cm}
+{\Huge\bfseries\color{tared} Thank you}\\[0.4cm]
+{\large Questions?}
+\end{frame}
+\end{document}

@@ -1,0 +1,55 @@
+spring:
+  application.name: thapar-auto-api
+  profiles.default: dev
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate      # Flyway owns the schema, never Hibernate
+    properties.hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+server:
+  port: ${PORT:8080}
+  error.include-stacktrace: never     # never leak internals to a client
+
+app:
+  # Flat fare per seat, in rupees. The Flutter client mirrors this in ApiConfig.
+  fare-per-seat: 10
+  allowed-email-domain: "@thapar.edu"
+  session-ttl-days: 30
+  # Sign-in is email/phone + password, hashed with BCrypt. After this many
+  # failed attempts on one account it is locked for lockout-minutes.
+  max-failed-logins: 5
+  lockout-minutes: 15
+  cors-allowed-origins: ${CORS_ORIGINS:http://localhost:8765,http://localhost:3000,http://localhost:8080}
+  uploads-dir: ${UPLOADS_DIR:./uploads}
+
+logging.level.com.thapar.auto: INFO
+
+---
+spring:
+  config.activate.on-profile: dev
+  datasource:
+    # H2 in MySQL-compatibility mode, so one set of Flyway migrations serves
+    # both this and the real MySQL database.
+    url: jdbc:h2:mem:thapar;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2.console.enabled: false
+app:
+  # DEMO MODE: seeds sample students, drivers and live trips, and lets anyone
+  # sign in as one of them with a single click and no password. For demos and
+  # development only -- set DEMO_MODE=false (or run the mysql profile) to
+  # require real sign-in again.
+  demo-mode: ${DEMO_MODE:true}
+
+---
+spring:
+  config.activate.on-profile: mysql
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:thapar_auto}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}

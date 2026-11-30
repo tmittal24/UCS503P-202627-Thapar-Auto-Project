@@ -1,0 +1,41 @@
+% Shared look for Thapar Auto slide decks (Beamer, XeLaTeX/Tectonic, 16:9).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{thapar-beamer}
+\RequirePackage{fontspec}
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\RequirePackage{graphicx,booktabs,tabularx,tikz}
+\usetheme{default}
+\definecolor{tared}{HTML}{E11D2A}
+\definecolor{tadark}{HTML}{B81420}
+\definecolor{taink}{HTML}{1A1A1A}
+\definecolor{tagrey}{HTML}{6B7280}
+\definecolor{tasoft}{HTML}{FFF1F2}
+\setbeamercolor{normal text}{fg=taink,bg=white}
+\setbeamercolor{frametitle}{fg=taink}
+\setbeamercolor{structure}{fg=tared}
+\setbeamercolor{itemize item}{fg=tared}
+\setbeamercolor{itemize subitem}{fg=tadark}
+\setbeamercolor{block title}{fg=white,bg=tared}
+\setbeamercolor{block body}{fg=taink,bg=tasoft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\rule{0.5em}{0.5em}}}
+\setbeamertemplate{frametitle}{\vspace{0.4cm}\insertframetitle\par\vspace{2pt}{\color{tared}\rule{1.4cm}{2.5pt}}}
+\setbeamertemplate{footline}{\hfill{\color{tagrey}\scriptsize Thapar Auto \quad \insertframenumber\,/\,\inserttotalframenumber}\hspace{0.5cm}\vspace{0.3cm}}
+\newcommand{\ph}[1]{\textcolor{tagrey}{[#1]}}
+\newcommand{\Rs}{Rs.\,}
+% \thaparCover{deck title}{subtitle}{date}
+\newcommand{\thaparCover}[3]{%
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\fill[tared] (current page.north west) rectangle ([xshift=0.42\paperwidth]current page.south west);
+\fill[tadark] ([xshift=0.42\paperwidth]current page.north west) rectangle ([xshift=0.43\paperwidth]current page.south west);
+\node[anchor=west,text=white,font=\bfseries\fontsize{30}{32}\selectfont,align=left] at ([xshift=0.7cm,yshift=0.6cm]current page.west) {Thapar\\Auto};
+\node[anchor=west,text=white!85!tared,align=left,font=\small] at ([xshift=0.7cm,yshift=-1.2cm]current page.west) {Campus e-rickshaw booking};
+\node[anchor=west,text width=0.5\paperwidth,align=left] at ([xshift=0.48\paperwidth,yshift=0.8cm]current page.west)
+  {{\color{tared}\bfseries\large #1}\\[4pt]{\Large\bfseries #2}};
+\node[anchor=west,text width=0.5\paperwidth,align=left,font=\small,text=tagrey] at ([xshift=0.48\paperwidth,yshift=-1.3cm]current page.west)
+  {UCS553 Enterprise Web Application\\ Trijal, Arpita, Tushit\\ Guide: \ph{Guide Name}\\ #3};
+\end{tikzpicture}
+\end{frame}}}

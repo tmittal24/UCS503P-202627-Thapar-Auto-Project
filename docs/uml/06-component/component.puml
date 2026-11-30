@@ -1,0 +1,41 @@
+@startuml component
+!include ../_style.iuml
+title Thapar Auto: Component Diagram
+
+package "Flutter client (Android / iOS / Web)" {
+  [Screens\n(Home, Ride, Captain dashboard)] as UI
+  [AppState\n(Provider)] as State
+  [ApiService\n(http)] as Api
+  [SessionService /\nSavedPlaces\n(shared_preferences)] as Store
+  [CampusMap\n(flutter_map + OSM)] as Map
+  [web/login.html] as WebLogin
+}
+
+package "Spring Boot API" {
+  [TokenAuthenticationFilter\n+ SecurityConfig] as Sec
+  [REST Controllers\n(Auth, Booking, Driver, Location, Demo)] as Ctl
+  [Services\n(Matching, Booking, Driver, Auth, Session)] as Svc
+  [JPA Repositories] as Repo
+  [Flyway migrations V1-V5] as Fly
+  [GlobalExceptionHandler] as Err
+}
+
+database "MySQL (prod) /\nH2 (dev, demo)" as DB
+cloud "OpenStreetMap tiles" as OSM
+[UPI app on phone] as UPI
+
+UI --> State
+UI --> Map
+State --> Api
+State --> Store
+Map --> OSM
+WebLogin --> Ctl : REST/JSON
+Api --> Sec : HTTPS + Bearer token
+Sec --> Ctl
+Ctl --> Svc
+Ctl ..> Err
+Svc --> Repo
+Repo --> DB
+Fly --> DB
+UI ..> UPI : student pays via QR
+@enduml

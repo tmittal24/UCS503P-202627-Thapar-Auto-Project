@@ -1,0 +1,104 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{thapar-beamer}
+
+\begin{document}
+\thaparCover{Prototype Review}{Booking and seat pooling, working end to end}{29 September 2026}
+
+\begin{frame}{What we set out to prove}
+\begin{enumerate}
+\item Pooling can be decided from \textbf{stop order and direction} alone, without GPS
+\item A \textbf{FIFO idle queue} gives fair dispatch across drivers
+\item One \textbf{Flutter} codebase serves students and drivers on Android and the web
+\end{enumerate}
+\vspace{0.5cm}
+\begin{block}{Result}
+All three held. The full student journey runs from sign-in to seat confirmation.
+\end{block}
+\end{frame}
+
+\begin{frame}{Prototype stack}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Client}
+\begin{itemize}
+\item Flutter 3 (Dart)
+\item provider, http, shared\_preferences
+\item Android + Chrome
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Server}
+\begin{itemize}
+\item Node.js + Express 4
+\item SQLite (6 tables) via better-sqlite3
+\item Google ID token check, \texttt{@thapar.edu} only
+\item Session tokens stored as SHA-256 hashes
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Matching algorithm}
+Stops 1--6 along the loop. Trip $p \rightarrow d$ is forward if $p<d$.
+\begin{enumerate}
+\item \textbf{Pool:} en-route autos, same direction, enough seats, not past $p$, can reach $d$; pick the fullest (best fit)
+\item \textbf{Else dispatch:} longest-waiting idle auto with capacity
+\item \textbf{Reserve seats;} fare $=$ seats $\times$ \Rs10
+\item \textbf{Complete trip} $\rightarrow$ back of the idle queue
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Demo: booking}
+\centering
+\includegraphics[width=0.32\linewidth]{figures/proto-booking-form.jpg}\hfill
+\includegraphics[width=0.32\linewidth]{figures/proto-availability-pooling.jpg}\hfill
+\includegraphics[width=0.32\linewidth]{figures/proto-payment-upi-qr.jpg}\\[4pt]
+\small Booking form \hfill Pooling offered \hfill UPI payment
+\end{frame}
+
+\begin{frame}{Demo: confirmation and drivers}
+\centering
+\includegraphics[width=0.45\linewidth]{figures/proto-seat-confirmed.jpg}\hfill
+\includegraphics[width=0.45\linewidth]{figures/proto-main-role-select.jpg}\\[4pt]
+\small Seat confirmed \hfill Role selection
+\end{frame}
+
+\begin{frame}{Testing so far}
+\begin{itemize}
+\item 5 unit cases for Google token checks: wrong app, gmail user, unverified email, no email $\rightarrow$ rejected; verified Thapar email $\rightarrow$ accepted
+\item Manual end-to-end runs on Android and Chrome, including pooling
+\item Fare and queue-order checks by hand
+\end{itemize}
+\end{frame}
+
+\begin{frame}{What the prototype taught us}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Problems}
+\begin{itemize}
+\item Race on the last seat
+\item No ride lifecycle
+\item Google sign-in friction
+\item No ride verification
+\item Plain purple UI
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Final-system fix}
+\begin{itemize}
+\item Spring Boot, transactions, row locks
+\item PENDING $\rightarrow$ PAID $\rightarrow$ ONBOARD $\rightarrow$ COMPLETED
+\item Passwords + BCrypt, demo mode
+\item Ride OTP, ratings, SOS
+\item Red/white Uber-style redesign, live map
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Next: October -- November}
+\centering\includegraphics[width=0.95\linewidth,height=0.8\textheight,keepaspectratio]{figures/gantt.png}
+\end{frame}
+
+\begin{frame}[plain]
+\centering\vspace{2.5cm}
+{\Huge\bfseries\color{tared} Thank you}\\[0.4cm]
+{\large Questions?}
+\end{frame}
+\end{document}

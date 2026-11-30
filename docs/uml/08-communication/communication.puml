@@ -1,0 +1,21 @@
+@startuml communication
+!include ../_style.iuml
+title Thapar Auto: Communication Diagram (driver starts and completes a ride)
+
+rectangle "d : Driver" as D
+rectangle ": DriverDashboardScreen" as Screen
+rectangle ": ApiService" as Api
+rectangle ": DriverController" as Ctl
+rectangle ": DriverService" as Svc
+rectangle ": BookingRepository" as Repo
+rectangle "b : Booking" as Bk
+rectangle "a : Auto" as Au
+
+D -down-> Screen : 1: tapEnterOtp()\n2: typeOtp("3547")\n8: tapCompleteTrip()
+Screen -down-> Api : 3: boardPassenger(id, otp)\n9: completeTrip()
+Api -down-> Ctl : 4: POST /autos/mine/bookings/{id}/board\n10: POST /autos/mine/complete-trip
+Ctl -down-> Svc : 5: boardPassenger(driverId, id, otp)\n11: completeTrip(driverId)
+Svc -left-> Repo : 6: findByIdForUpdate(id)
+Svc -down-> Bk : 7: board(otp) → ONBOARD\n12: markCompleted()
+Svc -right-> Au : 13: completeTrip() → IDLE, back of queue
+@enduml
