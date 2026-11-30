@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native launch window, shown before Flutter renders its first frame.
+     Matches AppColors.primary so the handoff to the Dart splash is seamless
+     instead of flashing white. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_background" />
+</layer-list>
